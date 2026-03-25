@@ -1,0 +1,431 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Booking Engine – Sprint Demo</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+–dark: #0f0f13;
+–card: #16161d;
+–border: rgba(255,255,255,0.07);
+–accent: #e8c547;
+–accent2: #4fc3f7;
+–red: #ff5c5c;
+–green: #5cffa3;
+–text: #f0f0f0;
+–muted: #7a7a8c;
+}
+
+body {
+background: var(–dark);
+color: var(–text);
+font-family: ‘DM Sans’, sans-serif;
+min-height: 100vh;
+display: flex;
+align-items: center;
+justify-content: center;
+padding: 40px 24px;
+}
+
+.slide {
+width: 100%;
+max-width: 960px;
+animation: fadeUp 0.6s ease both;
+}
+
+@keyframes fadeUp {
+from { opacity: 0; transform: translateY(24px); }
+to { opacity: 1; transform: translateY(0); }
+}
+
+/* Header */
+.header {
+display: flex;
+align-items: flex-start;
+justify-content: space-between;
+margin-bottom: 48px;
+gap: 16px;
+}
+
+.tag {
+font-family: ‘Syne’, sans-serif;
+font-size: 11px;
+font-weight: 600;
+letter-spacing: 0.15em;
+text-transform: uppercase;
+color: var(–accent);
+background: rgba(232,197,71,0.1);
+border: 1px solid rgba(232,197,71,0.25);
+padding: 6px 14px;
+border-radius: 100px;
+white-space: nowrap;
+}
+
+.title-block { flex: 1; }
+
+.title {
+font-family: ‘Syne’, sans-serif;
+font-size: clamp(26px, 4vw, 40px);
+font-weight: 800;
+line-height: 1.1;
+letter-spacing: -0.02em;
+}
+
+.title span { color: var(–accent); }
+
+.subtitle {
+font-size: 14px;
+color: var(–muted);
+margin-top: 8px;
+font-weight: 300;
+}
+
+/* Two columns */
+.columns {
+display: grid;
+grid-template-columns: 1fr 1fr;
+gap: 20px;
+}
+
+.card {
+background: var(–card);
+border: 1px solid var(–border);
+border-radius: 16px;
+padding: 28px;
+position: relative;
+overflow: hidden;
+animation: fadeUp 0.6s ease both;
+}
+
+.card:nth-child(2) { animation-delay: 0.15s; }
+
+.card::before {
+content: ‘’;
+position: absolute;
+top: 0; left: 0; right: 0;
+height: 3px;
+}
+
+.card.problem::before { background: var(–red); }
+.card.solution::before { background: var(–green); }
+
+.card-label {
+font-family: ‘Syne’, sans-serif;
+font-size: 10px;
+font-weight: 700;
+letter-spacing: 0.18em;
+text-transform: uppercase;
+margin-bottom: 16px;
+display: flex;
+align-items: center;
+gap: 8px;
+}
+
+.card.problem .card-label { color: var(–red); }
+.card.solution .card-label { color: var(–green); }
+
+.dot {
+width: 6px; height: 6px;
+border-radius: 50%;
+flex-shrink: 0;
+}
+.card.problem .dot { background: var(–red); }
+.card.solution .dot { background: var(–green); }
+
+.card-title {
+font-family: ‘Syne’, sans-serif;
+font-size: 17px;
+font-weight: 700;
+margin-bottom: 20px;
+line-height: 1.3;
+}
+
+/* Visual: before (autocomplete) */
+.visual-block {
+background: #0a0a0f;
+border: 1px solid var(–border);
+border-radius: 12px;
+padding: 16px;
+margin-bottom: 18px;
+}
+
+.visual-label {
+font-size: 10px;
+color: var(–muted);
+letter-spacing: 0.1em;
+text-transform: uppercase;
+margin-bottom: 10px;
+}
+
+/* Autocomplete mock */
+.autocomplete-wrap {
+position: relative;
+}
+
+.autocomplete-input {
+background: #1a1a24;
+border: 1px solid rgba(255,92,92,0.3);
+border-radius: 8px;
+padding: 10px 14px;
+font-size: 13px;
+color: var(–muted);
+width: 100%;
+display: flex;
+align-items: center;
+gap: 8px;
+}
+
+.autocomplete-input .cursor {
+display: inline-block;
+width: 1px; height: 14px;
+background: var(–muted);
+animation: blink 1s infinite;
+}
+
+@keyframes blink { 0%,100%{opacity:1} 50%{opacity:0} }
+
+.autocomplete-dropdown {
+background: #1a1a24;
+border: 1px solid rgba(255,255,255,0.1);
+border-radius: 8px;
+margin-top: 4px;
+overflow: hidden;
+}
+
+.autocomplete-item {
+padding: 8px 14px;
+font-size: 12px;
+color: var(–muted);
+border-bottom: 1px solid rgba(255,255,255,0.05);
+display: flex;
+align-items: center;
+gap: 8px;
+}
+
+.autocomplete-item:last-child { border-bottom: none; }
+.autocomplete-item .hotel-code { color: var(–text); font-weight: 500; }
+
+.warning-badge {
+display: inline-flex;
+align-items: center;
+gap: 6px;
+background: rgba(255,92,92,0.1);
+border: 1px solid rgba(255,92,92,0.2);
+border-radius: 8px;
+padding: 8px 12px;
+font-size: 12px;
+color: var(–red);
+}
+
+/* Dropdown mock (solution) */
+.dropdown-mock {
+background: #1a1a24;
+border: 1px solid rgba(79,195,247,0.2);
+border-radius: 8px;
+overflow: hidden;
+}
+
+.dropdown-section {
+border-bottom: 1px solid rgba(255,255,255,0.05);
+}
+
+.dropdown-section:last-child { border-bottom: none; }
+
+.dropdown-country {
+padding: 8px 14px;
+font-size: 11px;
+font-weight: 600;
+color: var(–muted);
+letter-spacing: 0.08em;
+text-transform: uppercase;
+display: flex;
+align-items: center;
+gap: 6px;
+}
+
+.dropdown-city {
+padding: 7px 14px 7px 28px;
+font-size: 12px;
+color: var(–accent2);
+display: flex;
+align-items: center;
+gap: 6px;
+cursor: pointer;
+transition: background 0.15s;
+}
+
+.dropdown-city:hover { background: rgba(79,195,247,0.07); }
+
+.dropdown-hotel {
+padding: 6px 14px 6px 42px;
+font-size: 11px;
+color: #aaa;
+display: flex;
+align-items: center;
+gap: 6px;
+}
+
+.dropdown-hotel.clickable { color: var(–text); cursor: pointer; }
+.dropdown-hotel.clickable:hover { background: rgba(255,255,255,0.04); }
+
+.chevron { font-size: 10px; color: var(–muted); }
+
+.success-badge {
+display: inline-flex;
+align-items: center;
+gap: 6px;
+background: rgba(92,255,163,0.08);
+border: 1px solid rgba(92,255,163,0.2);
+border-radius: 8px;
+padding: 8px 12px;
+font-size: 12px;
+color: var(–green);
+margin-top: 14px;
+}
+
+/* Arrow divider */
+.arrow-divider {
+display: flex;
+align-items: center;
+justify-content: center;
+font-size: 28px;
+color: var(–accent);
+animation: pulse 2s ease infinite;
+}
+
+@keyframes pulse { 0%,100%{opacity:0.5; transform:scale(1)} 50%{opacity:1; transform:scale(1.15)} }
+
+/* Footer */
+.footer {
+margin-top: 28px;
+display: flex;
+align-items: center;
+justify-content: space-between;
+padding: 16px 20px;
+background: rgba(232,197,71,0.05);
+border: 1px solid rgba(232,197,71,0.12);
+border-radius: 12px;
+animation: fadeUp 0.6s 0.3s ease both;
+opacity: 0;
+animation-fill-mode: forwards;
+}
+
+.footer-text {
+font-size: 13px;
+color: var(–muted);
+}
+
+.footer-text strong { color: var(–accent); font-weight: 500; }
+
+.sprint-badge {
+font-family: ‘Syne’, sans-serif;
+font-size: 11px;
+font-weight: 700;
+letter-spacing: 0.1em;
+color: var(–dark);
+background: var(–accent);
+padding: 5px 12px;
+border-radius: 100px;
+}
+
+@media (max-width: 640px) {
+.columns { grid-template-columns: 1fr; }
+.arrow-divider { transform: rotate(90deg); }
+.header { flex-direction: column; }
+}
+</style>
+
+</head>
+<body>
+<div class="slide">
+
+  <!-- Header -->
+
+  <div class="header">
+    <div class="title-block">
+      <h1 class="title">Booking Engine<br><span>Use Case Coverage</span></h1>
+      <p class="subtitle">Use case identifié en démo · Migration Offers V3</p>
+    </div>
+    <div class="tag">Sprint Demo</div>
+  </div>
+
+  <!-- Columns -->
+
+  <div class="columns">
+
+```
+<!-- PROBLEM -->
+<div class="card problem">
+  <div class="card-label"><span class="dot"></span> Problème identifié</div>
+  <div class="card-title">Aucun support pour une liste finie d'hôtels</div>
+
+  <div class="visual-block">
+    <div class="visual-label">Comportement actuel</div>
+    <div class="autocomplete-wrap">
+      <div class="autocomplete-input">
+        <span>Rechercher un hôtel...</span>
+        <span class="cursor"></span>
+      </div>
+      <div class="autocomplete-dropdown">
+        <div class="autocomplete-item">🔍 <span>Tous les hôtels disponibles</span></div>
+        <div class="autocomplete-item"><span class="hotel-code">A550</span> · Paris Opéra</div>
+        <div class="autocomplete-item"><span class="hotel-code">A553</span> · Lyon Centre</div>
+        <div class="autocomplete-item"><span class="hotel-code">A570</span> · Bordeaux Lac</div>
+        <div class="autocomplete-item" style="color:var(--muted);font-style:italic">+ tous les autres hôtels...</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="warning-badge">
+    ⚠️ Le guest voit tous les hôtels — pas uniquement les participants
+  </div>
+</div>
+
+<!-- SOLUTION -->
+<div class="card solution">
+  <div class="card-label"><span class="dot"></span> Solution retenue</div>
+  <div class="card-title">Dropdown structurée sur liste de RIDs définie par le contributeur</div>
+
+  <div class="visual-block">
+    <div class="visual-label">Nouveau comportement</div>
+    <div class="dropdown-mock">
+      <div class="dropdown-section">
+        <div class="dropdown-country">🇫🇷 France</div>
+        <div class="dropdown-city">↳ Paris <span class="chevron">›</span></div>
+        <div class="dropdown-hotel clickable">· A550 · Paris Opéra</div>
+        <div class="dropdown-hotel clickable">· A553 · Paris Rive Gauche</div>
+        <div class="dropdown-city">↳ Lyon <span class="chevron">›</span></div>
+        <div class="dropdown-hotel clickable">· A570 · Lyon Centre</div>
+      </div>
+      <div class="dropdown-section">
+        <div class="dropdown-country">🇩🇪 Allemagne</div>
+        <div class="dropdown-city">↳ Berlin <span class="chevron">›</span></div>
+        <div class="dropdown-hotel clickable">· A591 · Berlin Mitte</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="success-badge">
+    ✓ Pays non cliquables · Villes & hôtels → redirection avec réduction
+  </div>
+</div>
+```
+
+  </div>
+
+  <!-- Footer -->
+
+  <div class="footer">
+    <div class="footer-text">
+      Développement estimé : <strong>≥ 1 mois</strong> · 2 US rédigées · Go-live à confirmer ensemble
+    </div>
+    <div class="sprint-badge">En cours · Q2 2026</div>
+  </div>
+
+</div>
+</body>
+</html>
